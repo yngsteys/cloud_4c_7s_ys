@@ -1,54 +1,34 @@
-# Задание 3. Базовые возможности Kubernetes
+# Задание 3. Kubernetes
 
-В кластере разворачиваются два приложения:
+Кластер поднят локально через Minikube.
 
-- **backend** — HTTP API на Python, две реплики; возвращает имя пода, обработавшего запрос;
-- **frontend** — nginx со статической страницей, проксирует `/api/*` на backend.
-
-`booklog-backend` имеет Service типа `ClusterIP` и доступен только внутри кластера. `booklog-frontend` имеет Service типа `NodePort` с портом `30080`, поэтому доступен снаружи кластера. Для обоих приложений добавлены Dockerfile, readiness/liveness-проверки и ограничения ресурсов.
-
-## Требования
-
-- Docker;
-- kubectl;
-- Minikube.
+Frontend работает на nginx и доступен через NodePort `30080`. Nginx проксирует запросы `/api/*` на backend. Backend — HTTP-сервер на Python с двумя репликами, его Service имеет тип ClusterIP.
 
 ## Запуск
 
 ```sh
 cd Task3
 minikube start -p booklog --driver=docker --cpus=2 --memory=2200m
-```
-
-Собрать образы непосредственно в окружении Minikube:
-
-```sh
 minikube -p booklog image build -t booklog-backend:1.0.0 ./backend
 minikube -p booklog image build -t booklog-frontend:1.0.0 ./frontend
-```
-
-Проверить наличие образов можно командой `minikube -p booklog image ls | grep booklog`.
-
-Применить все манифесты и дождаться готовности:
-
-```sh
 kubectl apply -k .
 kubectl rollout status deployment/booklog-backend
 kubectl rollout status deployment/booklog-frontend
+```
+
+## Проверка
+
+```sh
 kubectl get deployments,pods,services -o wide
 ```
 
-В выводе должно быть два готовых backend-пода (`2/2` у Deployment).
-
-## Внешний доступ и проверка
-
-В отдельном терминале открыть доступ к NodePort-сервису:
+В отдельном терминале открыть доступ к frontend:
 
 ```sh
 minikube -p booklog service booklog-frontend --url
 ```
 
-Minikube выведет URL, например `http://127.0.0.1:53218`. Этот терминал должен оставаться открытым. В другом терминале подставить выведенный адрес:
+Подставить выведенный URL и выполнить запросы:
 
 ```sh
 BASE_URL='http://127.0.0.1:53218'
@@ -57,29 +37,17 @@ curl "$BASE_URL/api/info"
 python3 tests/smoke.py "$BASE_URL"
 ```
 
-Автотест проверяет HTML-страницу, выполняет 24 запроса и показывает имена ответивших подов. Имена backend-подов должны различаться — это демонстрирует распределение запросов между репликами.
+В ответах backend возвращает имя пода. При нескольких запросах видны имена обеих реплик.
 
-Также можно открыть `$BASE_URL` в браузере и несколько раз нажать кнопку «Отправить запрос».
-
-Локальные тесты backend без кластера:
-
-```sh
-python3 -m unittest discover -s tests -p 'test_*.py' -v
-```
-
-## Результаты фактической проверки
-
-Манифесты были применены в Minikube. Backend запущен в двух репликах, внешние запросы через frontend распределились между обоими подами.
+## Скриншоты
 
 ![Deployments, Pods и Services](screenshots/01-kubernetes.png)
 
-![Ответы двух backend-реплик](screenshots/02-requests.png)
+![Ответы backend-реплик](screenshots/02-requests.png)
 
-![Frontend и ответ backend в браузере](screenshots/03-browser.png)
+![Frontend в браузере](screenshots/03-browser.png)
 
-Фактические выводы команд сохранены в каталоге `evidence/`.
-
-## Удаление
+## Удаление кластера
 
 ```sh
 minikube delete -p booklog

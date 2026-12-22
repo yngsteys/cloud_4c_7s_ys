@@ -1,103 +1,54 @@
-# Задание 2. Основы контейнеризации
+# Задание 2. Docker
 
-Booklog — небольшой каталог книг. Система состоит из двух контейнеров:
+Приложение для каталога книг. Контейнер `api` запускает Flask/Gunicorn, контейнер `database` — PostgreSQL 16.
 
-- `api` — Flask/Gunicorn, принимает HTTP-запросы на порту `8000`;
-- `database` — PostgreSQL 16, хранит названия и авторов книг.
-
-Контейнеры связаны внутренней сетью Docker Compose. API обращается к БД по имени сервиса `database`. Каталог PostgreSQL подключён как именованный volume `booklog_postgres`, поэтому записи сохраняются при перезапуске и пересоздании контейнеров.
+API обращается к базе по имени сервиса `database`. Данные PostgreSQL хранятся в томе `booklog_postgres`.
 
 ## Запуск
-
-Нужны Docker Engine и Docker Compose v2.
 
 ```sh
 cd Task2
 docker compose up --build -d --wait
-docker compose ps
 ```
 
-## Ручная проверка
+## Проверка
 
-Добавить книгу:
+Добавить книгу и получить список через API.
 
 ```sh
-curl -i -X POST http://127.0.0.1:8080/api/books \
-  -H 'Content-Type: application/json' \
-  -d '{"title":"Пикник на обочине","author":"Аркадий и Борис Стругацкие"}'
+curl --json '{"title":"Пикник на обочине","author":"Аркадий и Борис Стругацкие"}' \
+  localhost:8080/api/books
+curl localhost:8080/api/books
 ```
 
-Получить каталог и проверить состояние:
+Проверить записи в PostgreSQL.
 
 ```sh
-curl http://127.0.0.1:8080/api/books
-curl http://127.0.0.1:8080/health
+docker compose exec database psql -U booklog -d booklog -c 'TABLE books;'
 ```
 
-Проверить данные непосредственно в PostgreSQL:
-
-```sh
-docker compose exec database \
-  psql -U booklog -d booklog -c 'TABLE books;'
-```
-
-## Проверка сохранности данных
-
-Перезапустить оба контейнера и снова получить список:
+Перезапустить контейнеры и снова получить список. Добавленные записи должны сохраниться.
 
 ```sh
 docker compose restart
 docker compose up -d --wait
-curl http://127.0.0.1:8080/api/books
+curl localhost:8080/api/books
 ```
 
-Добавленная книга должна остаться с прежним `id`.
-
-Тот же сценарий автоматизирован: тест создаёт уникальную запись, перезапускает контейнеры и ищет её после восстановления API.
+Та же проверка в автоматическом режиме:
 
 ```sh
 python3 tests/smoke.py
 ```
 
-Юнит-тесты проверки API и валидации:
+## Скриншоты
 
-```sh
-python3 -m pip install -r api/requirements.txt
-python3 -m unittest discover -s tests -p 'test_*.py' -v
-```
+![API и PostgreSQL](screenshots/01-api-and-database.png)
 
-## Результаты фактической проверки
-
-API и PostgreSQL были собраны и запущены в Docker. Обе проверки пройдены: данные доступны через API и сохраняются после перезапуска и пересоздания контейнеров.
-
-![Контейнеры и данные PostgreSQL](screenshots/01-api-and-database.png)
-
-![Сохранность данных после перезапуска](screenshots/02-persistence.png)
-
-Фактические выводы команд сохранены в каталоге `evidence/`.
+![Данные после перезапуска](screenshots/02-persistence.png)
 
 ## Остановка
 
-Остановить контейнеры, сохранив данные:
-
 ```sh
 docker compose down
-docker compose up -d --wait
-```
-
-Удалить контейнеры **и все данные** (использовать только для чистого сброса):
-
-```sh
-docker compose down -v
-```
-
-## Docker Hub (дополнительно)
-
-После замены `YOUR_DOCKERHUB_LOGIN` на свой логин образы можно опубликовать так:
-
-```sh
-docker build -t YOUR_DOCKERHUB_LOGIN/booklog-api:1.0.0 ./api
-docker build -t YOUR_DOCKERHUB_LOGIN/booklog-db:1.0.0 ./db
-docker push YOUR_DOCKERHUB_LOGIN/booklog-api:1.0.0
-docker push YOUR_DOCKERHUB_LOGIN/booklog-db:1.0.0
 ```
