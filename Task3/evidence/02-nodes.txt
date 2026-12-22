@@ -1,0 +1,2 @@
+NAME      STATUS     ROLES           AGE   VERSION
+booklog   NotReady   control-plane   5s    v1.37.0

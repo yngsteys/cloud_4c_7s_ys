@@ -1,0 +1,38 @@
+ Container task2-api-1 Stopping 
+ Container task2-api-1 Stopped 
+ Container task2-api-1 Removing 
+ Container task2-api-1 Removed 
+ Container task2-database-1 Stopping 
+ Container task2-database-1 Stopped 
+ Container task2-database-1 Removing 
+ Container task2-database-1 Removed 
+ Network task2_default Removing 
+ Network task2_default Removed 
+ Network task2_default Creating 
+ Network task2_default Created 
+ Container task2-database-1 Creating 
+ Container task2-database-1 Created 
+ Container task2-api-1 Creating 
+ Container task2-api-1 Created 
+ Container task2-database-1 Starting 
+ Container task2-database-1 Started 
+ Container task2-database-1 Waiting 
+ Container task2-database-1 Healthy 
+ Container task2-api-1 Starting 
+ Container task2-api-1 Started 
+ Container task2-api-1 Waiting 
+ Container task2-database-1 Waiting 
+ Container task2-database-1 Healthy 
+ Container task2-api-1 Healthy 
+$ docker compose ps after recreate
+NAME               IMAGE            COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+task2-api-1        task2-api        "gunicorn --bind 0.0…"   api        7 seconds ago   Up 3 seconds (healthy)   127.0.0.1:8080->8000/tcp
+task2-database-1   task2-database   "docker-entrypoint.s…"   database   7 seconds ago   Up 6 seconds (healthy)   5432/tcp
+$ psql ... SELECT id,title,author FROM books
+ id |       title        |           author           
+----+--------------------+----------------------------
+  1 | Пикник на обочине  | Аркадий и Борис Стругацкие
+  2 | Мастер и Маргарита | Михаил Булгаков
+  3 | Проверка 9e6b20e8  | Автоматический тест
+(3 rows)
+

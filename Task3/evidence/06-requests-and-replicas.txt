@@ -1,0 +1,32 @@
+$ curl frontend /
+  <title>Booklog — Kubernetes</title>
+    <h1>Booklog</h1>
+
+$ python3 tests/smoke.py
+Frontend: HTML-страница доступна
+Запрос 01: booklog-backend-7f96f78897-65dcd
+Запрос 02: booklog-backend-7f96f78897-65dcd
+Запрос 03: booklog-backend-7f96f78897-65dcd
+Запрос 04: booklog-backend-7f96f78897-65dcd
+Запрос 05: booklog-backend-7f96f78897-65dcd
+Запрос 06: booklog-backend-7f96f78897-5gtj4
+Запрос 07: booklog-backend-7f96f78897-65dcd
+Запрос 08: booklog-backend-7f96f78897-5gtj4
+Запрос 09: booklog-backend-7f96f78897-5gtj4
+Запрос 10: booklog-backend-7f96f78897-65dcd
+Запрос 11: booklog-backend-7f96f78897-65dcd
+Запрос 12: booklog-backend-7f96f78897-5gtj4
+Запрос 13: booklog-backend-7f96f78897-5gtj4
+Запрос 14: booklog-backend-7f96f78897-5gtj4
+Запрос 15: booklog-backend-7f96f78897-65dcd
+Запрос 16: booklog-backend-7f96f78897-65dcd
+Запрос 17: booklog-backend-7f96f78897-5gtj4
+Запрос 18: booklog-backend-7f96f78897-65dcd
+Запрос 19: booklog-backend-7f96f78897-5gtj4
+Запрос 20: booklog-backend-7f96f78897-65dcd
+Запрос 21: booklog-backend-7f96f78897-65dcd
+Запрос 22: booklog-backend-7f96f78897-65dcd
+Запрос 23: booklog-backend-7f96f78897-5gtj4
+Запрос 24: booklog-backend-7f96f78897-65dcd
+Ответившие backend-поды: booklog-backend-7f96f78897-5gtj4, booklog-backend-7f96f78897-65dcd
+OK: запросы распределяются между двумя backend-репликами

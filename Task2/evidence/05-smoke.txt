@@ -1,0 +1,6 @@
+ Container task2-database-1 Restarting 
+ Container task2-api-1 Restarting 
+ Container task2-database-1 Started 
+ Container task2-api-1 Started 
+Создана книга: id=3, title='Проверка 9e6b20e8'
+OK: запись сохранилась после перезапуска обоих контейнеров

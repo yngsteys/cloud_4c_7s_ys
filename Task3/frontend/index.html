@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booklog — Kubernetes</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           background: #f2f5fa; color: #172033; }
+    main { width: min(620px, calc(100% - 48px)); background: white;
+           border-radius: 20px; padding: 36px; box-shadow: 0 16px 45px #243b6b18; }
+    h1 { margin: 0 0 12px; color: #3157a4; }
+    button { border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer;
+             background: #3157a4; color: white; font-weight: 650; }
+    button:hover { background: #254586; }
+    pre { min-height: 120px; padding: 18px; overflow-wrap: anywhere;
+          background: #111827; color: #d1fae5; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Booklog</h1>
+    <p>Frontend на nginx отправляет запрос реплицированному backend-сервису.</p>
+    <button id="request">Отправить запрос</button>
+    <pre id="result">Ответ появится здесь.</pre>
+  </main>
+  <script>
+    const output = document.querySelector('#result');
+    document.querySelector('#request').addEventListener('click', async () => {
+      output.textContent = 'Загрузка…';
+      try {
+        const response = await fetch('/api/info', {cache: 'no-store'});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        output.textContent = JSON.stringify(await response.json(), null, 2);
+      } catch (error) {
+        output.textContent = `Ошибка: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

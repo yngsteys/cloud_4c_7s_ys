@@ -1,0 +1,19 @@
+$ kubectl rollout status deployment/booklog-backend
+deployment "booklog-backend" successfully rolled out
+$ kubectl rollout status deployment/booklog-frontend
+deployment "booklog-frontend" successfully rolled out
+
+$ kubectl get deployments,pods,services -o wide
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                   SELECTOR
+deployment.apps/booklog-backend    2/2     2            2           4m35s   backend      booklog-backend:1.0.0    app=booklog-backend,app.kubernetes.io/part-of=booklog
+deployment.apps/booklog-frontend   1/1     1            1           4m35s   frontend     booklog-frontend:1.0.0   app=booklog-frontend,app.kubernetes.io/part-of=booklog
+
+NAME                                    READY   STATUS    RESTARTS   AGE     IP           NODE      NOMINATED NODE   READINESS GATES
+pod/booklog-backend-7f96f78897-5gtj4    1/1     Running   0          4m35s   10.244.0.3   booklog   <none>           <none>
+pod/booklog-backend-7f96f78897-65dcd    1/1     Running   0          4m35s   10.244.0.5   booklog   <none>           <none>
+pod/booklog-frontend-6bc89cc44b-dgtbq   1/1     Running   0          4m35s   10.244.0.4   booklog   <none>           <none>
+
+NAME                       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/booklog-backend    ClusterIP   10.110.114.129   <none>        8080/TCP       4m35s   app.kubernetes.io/part-of=booklog,app=booklog-backend
+service/booklog-frontend   NodePort    10.109.249.160   <none>        80:30080/TCP   4m35s   app.kubernetes.io/part-of=booklog,app=booklog-frontend
+service/kubernetes         ClusterIP   10.96.0.1        <none>        443/TCP        6m47s   <none>

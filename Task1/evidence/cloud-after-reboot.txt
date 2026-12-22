@@ -1,0 +1,15 @@
+Проверка после завершения перезагрузки: 2026-12-22 18:27:29 MSK
+Boot ID: 64f3d2a3-818d-45ba-b4eb-295b1c22c204
+Загружена: 2026-12-22 15:23:31
+Автозапуск: enabled
+Состояние: active
+Локальный health: {"status": "ok", "service": "booklog-cloud", "time": "2026-12-22T15:27:30.341500+00:00"}
+Внешний health: {"status": "ok", "service": "booklog-cloud", "time": "2026-12-22T15:27:30.378577+00:00"}
+HTTP GET главной страницы, заголовки:
+HTTP/1.0 200 OK
+Server: Booklog/1.0 Python/3.12.3
+Date: Tue, 22 Dec 2026 15:27:30 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 932
+Cache-Control: no-store
+
